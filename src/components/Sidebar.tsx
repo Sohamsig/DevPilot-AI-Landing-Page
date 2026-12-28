@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -33,18 +33,26 @@ const navItems: NavItem[] = [
 export default function Sidebar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
-  const closeMenu = () => setIsOpen(false);
+  const closeMenu = () => {
+    if (sidebarRef.current?.contains(document.activeElement)) {
+      menuButtonRef.current?.focus();
+    }
+    setIsOpen(false);
+  };
 
   return (
     <>
       {/* Mobile menu toggle */}
       <button
+        ref={menuButtonRef}
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
         aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -67,13 +75,16 @@ export default function Sidebar() {
 
       {/* Sidebar */}
       <aside
+        ref={sidebarRef}
         id="devpilot-sidebar"
         className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-64 flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-300 ease-in-out lg:static lg:z-auto lg:h-screen lg:translate-x-0 ${
-          isOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+          isOpen
+            ? 'translate-x-0 visible'
+            : '-translate-x-full invisible lg:translate-x-0 lg:visible'
         }`}
       >
         {/* Brand */}
-        <div className="border-b border-sidebar-border px-6 py-6">
+        <div className="border-b border-sidebar-border px-6 py-6 pl-16 lg:px-6">
           <h1 className="text-xl font-semibold text-sidebar-foreground">
             DevPilot AI
           </h1>
